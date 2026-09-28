@@ -1,36 +1,40 @@
-import socket
-import threading
+import socket, threading, tkinter, os
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
+from cryptography.hazmat.primitives import hashes, serialization
 
-def message_output_host(message_var, message_addr):
+def message_output_host(message_var, 
+                        message_addr):
     with message_var:
         print(f"Connected by {message_addr}")
         while True:
             data = message_var.recv(1024)
             if data:
-                print(data.decode())
+                print(f"Host said: \"{data.decode()}\"")
 
 def message_output_client(message_var):
     while True:
         response = message_var.recv(1024)
         if response:
-            print(f"Received: {response.decode()}")
+            print(f"Client said: {response.decode()}")
 
 mode_set = input("Client or Host: ")
 
 if mode_set.lower() == "client":
     ip_address = input("Input target IP address: ")
-elif mode_set == "host":
+elif mode_set.lower() == "host":
     hostname = socket.gethostname()
     ip_address = socket.gethostbyname(hostname)
 
 port = int(input("Input target port: "))
-socket_bind = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+socket_bind = socket.socket(socket.AF_INET, 
+                            socket.SOCK_STREAM)
 
 if mode_set.lower() == "client":
     socket_bind.connect((ip_address, 
                          port))
-    com_thread = threading.Thread(target=message_output_client, 
-                                  args=(socket_bind), 
+    com_thread = threading.Thread(target=message_output_client,
+                                  args=(socket_bind,),
                                   daemon=True)
     com_thread.start()
     while True:
@@ -44,7 +48,7 @@ elif mode_set.lower() == "host":
     print("Listening for others...")
     conn, addr = socket_bind.accept()
     com_thread = threading.Thread(target=message_output_host, 
-                                  args=(conn, addr), 
+                                  args=(conn, addr),
                                   daemon=True)
     com_thread.start()
     while True:
