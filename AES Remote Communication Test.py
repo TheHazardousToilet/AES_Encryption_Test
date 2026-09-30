@@ -1,7 +1,9 @@
-import socket, threading, tkinter, os
+import socket, threading, os
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from cryptography.hazmat.primitives import hashes, serialization
+from tkinter import *
+from tkinter import ttk
 
 def message_output_host(message_var, 
                         message_addr):
