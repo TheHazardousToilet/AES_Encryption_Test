@@ -14,10 +14,13 @@ if mode_set.lower() == "client":
 elif mode_set.lower() == "host":
     hostname = socket.gethostname()
     ip_address = socket.gethostbyname(hostname)
+    print(ip_address)
 
 port = int(input("Input target port: "))
 socket_bind = socket.socket(socket.AF_INET, 
                             socket.SOCK_STREAM)
+
+root = Tk()
 
 def Toggle_ScrolledText(Text_Area, 
                         Text):
@@ -30,8 +33,8 @@ def submit_input():
     # Retrieve text from the entry widget
     user_text = input_box.get()
     Toggle_ScrolledText(text_area_send, 
-                        user_text,
-                        socket_bind)
+                        user_text)
+    socket_bind.sendall(user_text.encode())
 
 def message_input_host(message_var, 
                         message_addr):
@@ -47,8 +50,6 @@ def message_input_client(message_var):
         response = message_var.recv(1024)
         if response:
             Toggle_ScrolledText(text_area_recieve, f"Host said: {response.decode()}")
-
-root = Tk()
 
 text_area_send = ScrolledText(root, 
                            width=25, 
@@ -86,9 +87,6 @@ if mode_set.lower() == "client":
                                   args=(socket_bind,),
                                   daemon=True)
     com_thread.start()
-    while True:
-        message = input("Input message data: ")
-        socket_bind.sendall(message.encode())
 
 elif mode_set.lower() == "host":
     socket_bind.bind((ip_address, 
@@ -102,9 +100,6 @@ elif mode_set.lower() == "host":
                                         addr),
                                   daemon=True)
     com_thread.start()
-    while True:
-        message = input("\nInput message data: ")
-        conn.sendall(message.encode())
 
 root.mainloop()
     
